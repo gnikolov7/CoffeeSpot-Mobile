@@ -11,44 +11,17 @@ import {
     View,
 } from 'react-native';
 
-import {
-    SafeAreaView,
-} from 'react-native-safe-area-context';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
+import { Picker } from '@react-native-picker/picker';
+import * as ImagePicker from 'expo-image-picker';
+import { useState } from 'react';
 
-import {
-    BottomTabScreenProps,
-} from '@react-navigation/bottom-tabs';
-
-import {
-    Picker,
-} from '@react-native-picker/picker';
-
-import * as ImagePicker
-    from 'expo-image-picker';
-
-import {
-    useState,
-} from 'react';
-
-import {
-    MainTabsParamList,
-} from '../../types/navigation';
-
-import {
-    useAuth,
-} from '../../hooks/useAuth';
-
-import {
-    createPlace,
-} from '../../services/placeService';
-
-import {
-    uploadPlaceImage,
-} from '../../services/imageService';
-
-import {
-    colors,
-} from '../../theme/colors';
+import { MainTabsParamList } from '../../types/navigation';
+import { useAuth } from '../../hooks/useAuth';
+import { createPlace } from '../../services/placeService';
+import { uploadPlaceImage } from '../../services/imageService';
+import { colors } from '../../theme/colors';
 
 
 type Props =
@@ -69,87 +42,46 @@ const categories = [
 export default function AddPlaceScreen({
     navigation,
 }: Props) {
-    const {
-        user,
-    } = useAuth();
+    const { user } = useAuth();
 
-    const [
-        name,
-        setName,
-    ] = useState('');
+    const [name, setName] =
+        useState('');
 
-    const [
-        description,
-        setDescription,
-    ] = useState('');
+    const [description, setDescription] =
+        useState('');
 
-    const [
-        category,
-        setCategory,
-    ] = useState(
-        'Restaurant'
-    );
+    const [category, setCategory] =
+        useState('Restaurant');
 
-    const [
-        city,
-        setCity,
-    ] = useState(
-        'Sofia'
-    );
+    const [city, setCity] =
+        useState('Sofia');
 
-    const [
-        address,
-        setAddress,
-    ] = useState('');
+    const [address, setAddress] =
+        useState('');
 
-    const [
-        selectedImage,
-        setSelectedImage,
-    ] =
-        useState<
-            ImagePicker.ImagePickerAsset
-            | null
-        >(null);
+    const [selectedImage, setSelectedImage] =
+        useState<ImagePicker.ImagePickerAsset | null>(
+            null
+        );
 
-    const [
-        error,
-        setError,
-    ] = useState('');
+    const [error, setError] =
+        useState('');
 
-    const [
-        isSubmitting,
-        setIsSubmitting,
-    ] = useState(false);
+    const [isSubmitting, setIsSubmitting] =
+        useState(false);
 
 
     function validateForm() {
-        if (
-            name.trim().length < 2
-        ) {
-            return (
-                'Name must be at '
-                + 'least 2 characters.'
-            );
+        if (name.trim().length < 2) {
+            return 'Name must be at least 2 characters.';
         }
 
-        if (
-            description
-                .trim()
-                .length < 10
-        ) {
-            return (
-                'Description must be at '
-                + 'least 10 characters.'
-            );
+        if (description.trim().length < 10) {
+            return 'Description must be at least 10 characters.';
         }
 
-        if (
-            city.trim().length < 2
-        ) {
-            return (
-                'City must be at '
-                + 'least 2 characters.'
-            );
+        if (city.trim().length < 2) {
+            return 'City must be at least 2 characters.';
         }
 
         return '';
@@ -157,32 +89,20 @@ export default function AddPlaceScreen({
 
 
     async function handlePickImage() {
+        setError('');
+
         try {
-            setError('');
-
             const result =
-                await ImagePicker
-                    .launchImageLibraryAsync({
-                        mediaTypes: [
-                            'images',
-                        ],
-
-                        allowsEditing: true,
-
-                        aspect: [
-                            4,
-                            3,
-                        ],
-
-                        quality: 0.7,
-
-                        base64: true,
-                    });
+                await ImagePicker.launchImageLibraryAsync({
+                    mediaTypes: ['images'],
+                    allowsEditing: true,
+                    aspect: [4, 3],
+                    quality: 0.7,
+                    base64: true,
+                });
 
 
-            if (
-                result.canceled
-            ) {
+            if (result.canceled) {
                 return;
             }
 
@@ -191,11 +111,9 @@ export default function AddPlaceScreen({
                 result.assets[0];
 
 
-            if (
-                !image.base64
-            ) {
+            if (!image.base64) {
                 setError(
-                    'Could not read image data.'
+                    'Could not read the selected image.'
                 );
 
                 return;
@@ -207,11 +125,9 @@ export default function AddPlaceScreen({
             );
         } catch (imageError) {
             const message =
-                imageError
-                    instanceof Error
+                imageError instanceof Error
                     ? imageError.message
                     : 'Could not select image.';
-
 
             setError(
                 message
@@ -221,9 +137,7 @@ export default function AddPlaceScreen({
 
 
     async function handleCreate() {
-        if (
-            !user
-        ) {
+        if (!user) {
             return;
         }
 
@@ -232,9 +146,7 @@ export default function AddPlaceScreen({
             validateForm();
 
 
-        if (
-            validationError
-        ) {
+        if (validationError) {
             setError(
                 validationError
             );
@@ -248,17 +160,12 @@ export default function AddPlaceScreen({
 
 
         try {
-            let imageUrl:
-                string | null =
+            let imageUrl: string | null =
                 null;
 
 
-            if (
-                selectedImage
-            ) {
-                if (
-                    !selectedImage.base64
-                ) {
+            if (selectedImage) {
+                if (!selectedImage.base64) {
                     throw new Error(
                         'Image data is missing.'
                     );
@@ -270,16 +177,13 @@ export default function AddPlaceScreen({
                         user.id,
                         {
                             base64:
-                                selectedImage
-                                    .base64,
+                                selectedImage.base64,
 
                             fileName:
-                                selectedImage
-                                    .fileName,
+                                selectedImage.fileName,
 
                             mimeType:
-                                selectedImage
-                                    .mimeType,
+                                selectedImage.mimeType,
                         }
                     );
             }
@@ -300,8 +204,7 @@ export default function AddPlaceScreen({
                         city.trim(),
 
                     address:
-                        address.trim()
-                        || null,
+                        address.trim() || null,
 
                     image_url:
                         imageUrl,
@@ -311,20 +214,10 @@ export default function AddPlaceScreen({
 
             setName('');
             setDescription('');
-
-            setCategory(
-                'Restaurant'
-            );
-
-            setCity(
-                'Sofia'
-            );
-
+            setCategory('Restaurant');
+            setCity('Sofia');
             setAddress('');
-
-            setSelectedImage(
-                null
-            );
+            setSelectedImage(null);
 
 
             Alert.alert(
@@ -338,11 +231,9 @@ export default function AddPlaceScreen({
             );
         } catch (createError) {
             const message =
-                createError
-                    instanceof Error
+                createError instanceof Error
                     ? createError.message
                     : 'Could not create place.';
-
 
             setError(
                 message
@@ -357,15 +248,12 @@ export default function AddPlaceScreen({
 
     return (
         <SafeAreaView
-            style={
-                styles.safeArea
-            }
+            style={styles.safeArea}
         >
             <KeyboardAvoidingView
                 style={styles.flex}
                 behavior={
-                    Platform.OS
-                        === 'ios'
+                    Platform.OS === 'ios'
                         ? 'padding'
                         : undefined
                 }
@@ -377,62 +265,50 @@ export default function AddPlaceScreen({
                     keyboardShouldPersistTaps="handled"
                 >
                     <Text
-                        style={
-                            styles.eyebrow
-                        }
+                        style={styles.eyebrow}
                     >
                         ADD A PLACE
                     </Text>
 
                     <Text
-                        style={
-                            styles.title
-                        }
+                        style={styles.title}
                     >
                         Know somewhere good?
                     </Text>
 
                     <Text
-                        style={
-                            styles.subtitle
-                        }
+                        style={styles.subtitle}
                     >
-                        Add a new spot
-                        and share it
-                        with the community.
+                        Add a new spot and share it
+                        with the CoffeeSpot community.
                     </Text>
 
 
                     <View
-                        style={
-                            styles.form
-                        }
+                        style={styles.form}
                     >
                         <Text
-                            style={
-                                styles.label
-                            }
+                            style={styles.label}
                         >
                             Photo
                         </Text>
 
 
                         {selectedImage ? (
-                            <View>
+                            <>
                                 <Image
                                     source={{
                                         uri:
-                                            selectedImage
-                                                .uri,
+                                            selectedImage.uri,
                                     }}
                                     style={
-                                        styles.preview
+                                        styles.imagePreview
                                     }
                                 />
 
                                 <View
                                     style={
-                                        styles.photoActions
+                                        styles.imageActions
                                     }
                                 >
                                     <Pressable
@@ -440,12 +316,12 @@ export default function AddPlaceScreen({
                                             handlePickImage
                                         }
                                         style={
-                                            styles.photoButton
+                                            styles.imageButton
                                         }
                                     >
                                         <Text
                                             style={
-                                                styles.photoButtonText
+                                                styles.imageButtonText
                                             }
                                         >
                                             Change photo
@@ -453,11 +329,10 @@ export default function AddPlaceScreen({
                                     </Pressable>
 
                                     <Pressable
-                                        onPress={
-                                            () =>
-                                                setSelectedImage(
-                                                    null
-                                                )
+                                        onPress={() =>
+                                            setSelectedImage(
+                                                null
+                                            )
                                         }
                                         style={
                                             styles.removeButton
@@ -472,7 +347,7 @@ export default function AddPlaceScreen({
                                         </Text>
                                     </Pressable>
                                 </View>
-                            </View>
+                            </>
                         ) : (
                             <Pressable
                                 onPress={
@@ -484,7 +359,7 @@ export default function AddPlaceScreen({
                             >
                                 <Text
                                     style={
-                                        styles.imagePickerIcon
+                                        styles.imagePlus
                                     }
                                 >
                                     +
@@ -492,7 +367,7 @@ export default function AddPlaceScreen({
 
                                 <Text
                                     style={
-                                        styles.imagePickerTitle
+                                        styles.imageTitle
                                     }
                                 >
                                     Choose a photo
@@ -500,10 +375,10 @@ export default function AddPlaceScreen({
 
                                 <Text
                                     style={
-                                        styles.imagePickerText
+                                        styles.imageSubtitle
                                     }
                                 >
-                                    Pick an image
+                                    Select an image
                                     from your phone
                                 </Text>
                             </Pressable>
@@ -511,48 +386,35 @@ export default function AddPlaceScreen({
 
 
                         <Text
-                            style={
-                                styles.label
-                            }
+                            style={styles.label}
                         >
                             Name
                         </Text>
 
                         <TextInput
-                            value={
-                                name
-                            }
-                            onChangeText={
-                                setName
-                            }
+                            value={name}
+                            onChangeText={setName}
                             placeholder="Place name"
                             placeholderTextColor="#9B9B93"
-                            style={
-                                styles.input
-                            }
+                            style={styles.input}
                         />
 
 
                         <Text
-                            style={
-                                styles.label
-                            }
+                            style={styles.label}
                         >
                             Description
                         </Text>
 
                         <TextInput
-                            value={
-                                description
-                            }
+                            value={description}
                             onChangeText={
                                 setDescription
                             }
                             multiline
                             textAlignVertical="top"
                             placeholder={
-                                'What makes it '
-                                + 'worth visiting?'
+                                'What makes it worth visiting?'
                             }
                             placeholderTextColor="#9B9B93"
                             style={[
@@ -563,9 +425,7 @@ export default function AddPlaceScreen({
 
 
                         <Text
-                            style={
-                                styles.label
-                            }
+                            style={styles.label}
                         >
                             Category
                         </Text>
@@ -589,15 +449,9 @@ export default function AddPlaceScreen({
                                 {categories.map(
                                     item => (
                                         <Picker.Item
-                                            key={
-                                                item
-                                            }
-                                            label={
-                                                item
-                                            }
-                                            value={
-                                                item
-                                            }
+                                            key={item}
+                                            label={item}
+                                            value={item}
                                         />
                                     )
                                 )}
@@ -606,56 +460,40 @@ export default function AddPlaceScreen({
 
 
                         <Text
-                            style={
-                                styles.label
-                            }
+                            style={styles.label}
                         >
                             City
                         </Text>
 
                         <TextInput
-                            value={
-                                city
-                            }
-                            onChangeText={
-                                setCity
-                            }
+                            value={city}
+                            onChangeText={setCity}
                             placeholder="Sofia"
                             placeholderTextColor="#9B9B93"
-                            style={
-                                styles.input
-                            }
+                            style={styles.input}
                         />
 
 
                         <Text
-                            style={
-                                styles.label
-                            }
+                            style={styles.label}
                         >
                             Address
                         </Text>
 
                         <TextInput
-                            value={
-                                address
-                            }
+                            value={address}
                             onChangeText={
                                 setAddress
                             }
                             placeholder="Optional"
                             placeholderTextColor="#9B9B93"
-                            style={
-                                styles.input
-                            }
+                            style={styles.input}
                         />
 
 
                         {error ? (
                             <Text
-                                style={
-                                    styles.error
-                                }
+                                style={styles.error}
                             >
                                 {error}
                             </Text>
@@ -669,28 +507,24 @@ export default function AddPlaceScreen({
                             onPress={
                                 handleCreate
                             }
-                            style={
-                                ({ pressed }) => [
-                                    styles.button,
-
-                                    pressed
-                                        && styles.buttonPressed,
-
-                                    isSubmitting
-                                        && styles.buttonDisabled,
-                                ]
-                            }
+                            style={({
+                                pressed,
+                            }) => [
+                                styles.button,
+                                pressed
+                                    && styles.buttonPressed,
+                                isSubmitting
+                                    && styles.buttonDisabled,
+                            ]}
                         >
                             <Text
                                 style={
                                     styles.buttonText
                                 }
                             >
-                                {
-                                    isSubmitting
+                                {isSubmitting
                                     ? 'Creating...'
-                                    : 'Create place'
-                                }
+                                    : 'Create place'}
                             </Text>
                         </Pressable>
                     </View>
@@ -701,281 +535,186 @@ export default function AddPlaceScreen({
 }
 
 
-const styles =
-    StyleSheet.create({
-        flex: {
-            flex: 1,
-        },
-
-        safeArea: {
-            flex: 1,
-            backgroundColor:
-                colors.background,
-        },
-
-        content: {
-            padding: 22,
-            paddingTop: 28,
-            paddingBottom: 50,
-        },
-
-        eyebrow: {
-            color:
-                colors.accent,
-
-            fontWeight:
-                '900',
-
-            letterSpacing:
-                1.4,
-
-            fontSize: 12,
-        },
-
-        title: {
-            color:
-                colors.text,
-
-            fontSize: 36,
-
-            fontWeight:
-                '900',
-
-            marginTop: 9,
-        },
-
-        subtitle: {
-            color:
-                colors.muted,
-
-            fontSize: 16,
-
-            lineHeight: 23,
-
-            marginTop: 12,
-        },
-
-        form: {
-            marginTop: 24,
-        },
-
-        label: {
-            color:
-                colors.text,
-
-            fontWeight:
-                '800',
-
-            marginBottom: 8,
-
-            marginTop: 16,
-        },
-
-        input: {
-            minHeight: 54,
-
-            backgroundColor:
-                colors.surface,
-
-            borderWidth: 1,
-
-            borderColor:
-                colors.border,
-
-            borderRadius: 16,
-
-            paddingHorizontal: 16,
-
-            color:
-                colors.text,
-
-            fontSize: 16,
-        },
-
-        textArea: {
-            minHeight: 120,
-            paddingTop: 16,
-        },
-
-        pickerWrap: {
-            backgroundColor:
-                colors.surface,
-
-            borderWidth: 1,
-
-            borderColor:
-                colors.border,
-
-            borderRadius: 16,
-
-            overflow: 'hidden',
-        },
-
-        imagePicker: {
-            minHeight: 150,
-
-            borderWidth: 1,
-
-            borderStyle:
-                'dashed',
-
-            borderColor:
-                colors.primary,
-
-            borderRadius: 20,
-
-            alignItems:
-                'center',
-
-            justifyContent:
-                'center',
-
-            backgroundColor:
-                colors.surface,
-
-            padding: 20,
-        },
-
-        imagePickerIcon: {
-            color:
-                colors.primary,
-
-            fontSize: 34,
-
-            fontWeight:
-                '400',
-        },
-
-        imagePickerTitle: {
-            color:
-                colors.text,
-
-            fontSize: 17,
-
-            fontWeight:
-                '900',
-
-            marginTop: 6,
-        },
-
-        imagePickerText: {
-            color:
-                colors.muted,
-
-            marginTop: 5,
-        },
-
-        preview: {
-            width: '100%',
-            height: 220,
-
-            borderRadius: 20,
-
-            backgroundColor:
-                colors.surface,
-        },
-
-        photoActions: {
-            flexDirection:
-                'row',
-
-            gap: 12,
-
-            marginTop: 12,
-        },
-
-        photoButton: {
-            flex: 1,
-
-            minHeight: 46,
-
-            alignItems:
-                'center',
-
-            justifyContent:
-                'center',
-
-            borderRadius: 14,
-
-            backgroundColor:
-                colors.primary,
-        },
-
-        photoButtonText: {
-            color:
-                colors.white,
-
-            fontWeight:
-                '800',
-        },
-
-        removeButton: {
-            minHeight: 46,
-
-            paddingHorizontal: 18,
-
-            alignItems:
-                'center',
-
-            justifyContent:
-                'center',
-
-            borderRadius: 14,
-
-            borderWidth: 1,
-
-            borderColor:
-                colors.danger,
-        },
-
-        removeButtonText: {
-            color:
-                colors.danger,
-
-            fontWeight:
-                '800',
-        },
-
-        error: {
-            color:
-                colors.danger,
-
-            marginTop: 18,
-        },
-
-        button: {
-            minHeight: 56,
-
-            alignItems:
-                'center',
-
-            justifyContent:
-                'center',
-
-            backgroundColor:
-                colors.primary,
-
-            borderRadius: 16,
-
-            marginTop: 28,
-        },
-
-        buttonPressed: {
-            opacity: 0.85,
-        },
-
-        buttonDisabled: {
-            opacity: 0.55,
-        },
-
-        buttonText: {
-            color:
-                colors.white,
-
-            fontWeight:
-                '900',
-
-            fontSize: 16,
-        },
-    });
-    
+const styles = StyleSheet.create({
+    flex: {
+        flex: 1,
+    },
+
+    safeArea: {
+        flex: 1,
+        backgroundColor:
+            colors.background,
+    },
+
+    content: {
+        padding: 22,
+        paddingTop: 28,
+        paddingBottom: 50,
+    },
+
+    eyebrow: {
+        color: colors.accent,
+        fontWeight: '900',
+        letterSpacing: 1.4,
+        fontSize: 12,
+    },
+
+    title: {
+        color: colors.text,
+        fontSize: 36,
+        fontWeight: '900',
+        marginTop: 9,
+    },
+
+    subtitle: {
+        color: colors.muted,
+        fontSize: 16,
+        lineHeight: 23,
+        marginTop: 12,
+    },
+
+    form: {
+        marginTop: 24,
+    },
+
+    label: {
+        color: colors.text,
+        fontWeight: '800',
+        marginBottom: 8,
+        marginTop: 16,
+    },
+
+    input: {
+        minHeight: 54,
+        backgroundColor:
+            colors.surface,
+        borderWidth: 1,
+        borderColor:
+            colors.border,
+        borderRadius: 16,
+        paddingHorizontal: 16,
+        color: colors.text,
+        fontSize: 16,
+    },
+
+    textArea: {
+        minHeight: 120,
+        paddingTop: 16,
+    },
+
+    pickerWrap: {
+        backgroundColor:
+            colors.surface,
+        borderWidth: 1,
+        borderColor:
+            colors.border,
+        borderRadius: 16,
+        overflow: 'hidden',
+    },
+
+    imagePicker: {
+        minHeight: 160,
+        backgroundColor:
+            colors.surface,
+        borderWidth: 1,
+        borderStyle: 'dashed',
+        borderColor:
+            colors.primary,
+        borderRadius: 20,
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 20,
+    },
+
+    imagePlus: {
+        color: colors.primary,
+        fontSize: 36,
+        fontWeight: '600',
+    },
+
+    imageTitle: {
+        color: colors.text,
+        fontSize: 17,
+        fontWeight: '900',
+        marginTop: 5,
+    },
+
+    imageSubtitle: {
+        color: colors.muted,
+        marginTop: 4,
+    },
+
+    imagePreview: {
+        width: '100%',
+        height: 220,
+        borderRadius: 20,
+        backgroundColor:
+            colors.surface,
+    },
+
+    imageActions: {
+        flexDirection: 'row',
+        gap: 10,
+        marginTop: 10,
+    },
+
+    imageButton: {
+        flex: 1,
+        minHeight: 46,
+        borderRadius: 14,
+        backgroundColor:
+            colors.primary,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    imageButtonText: {
+        color: colors.white,
+        fontWeight: '800',
+    },
+
+    removeButton: {
+        minHeight: 46,
+        paddingHorizontal: 18,
+        borderRadius: 14,
+        borderWidth: 1,
+        borderColor:
+            colors.danger,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+
+    removeButtonText: {
+        color: colors.danger,
+        fontWeight: '800',
+    },
+
+    error: {
+        color: colors.danger,
+        marginTop: 18,
+    },
+
+    button: {
+        minHeight: 56,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor:
+            colors.primary,
+        borderRadius: 16,
+        marginTop: 28,
+    },
+
+    buttonText: {
+        color: colors.white,
+        fontWeight: '900',
+        fontSize: 16,
+    },
+
+    buttonPressed: {
+        opacity: 0.85,
+    },
+
+    buttonDisabled: {
+        opacity: 0.55,
+    },
+});

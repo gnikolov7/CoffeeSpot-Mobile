@@ -1,38 +1,80 @@
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import {
+    createNativeStackNavigator,
+} from '@react-navigation/native-stack';
 
-import ExploreScreen from '../screens/places/ExploreScreen';
-import PlaceDetailsScreen from '../screens/places/PlaceDetailsScreen';
-import { ExploreStackParamList } from '../types/navigation';
-import { colors } from '../theme/colors';
+import ExploreScreen
+    from '../screens/places/ExploreScreen';
 
-const Stack = createNativeStackNavigator<ExploreStackParamList>();
+import PlaceDetailsScreen
+    from '../screens/places/PlaceDetailsScreen';
+
+import EditPlaceScreen
+    from '../screens/places/EditPlaceScreen';
+
+import {
+    ExploreStackParamList,
+} from '../types/navigation';
+
+import {
+    colors,
+} from '../theme/colors';
+
+
+const Stack =
+    createNativeStackNavigator<
+        ExploreStackParamList
+    >();
+
 
 export default function ExploreStackNavigator() {
     return (
         <Stack.Navigator
             screenOptions={{
                 headerStyle: {
-                    backgroundColor: colors.background,
+                    backgroundColor:
+                        colors.background,
                 },
-                headerTintColor: colors.text,
-                headerShadowVisible: false,
+
+                headerTintColor:
+                    colors.text,
+
+                headerShadowVisible:
+                    false,
             }}
         >
             <Stack.Screen
                 name="Explore"
-                component={ExploreScreen}
+                component={
+                    ExploreScreen
+                }
                 options={{
-                    headerShown: false,
+                    headerShown:
+                        false,
                 }}
             />
 
             <Stack.Screen
                 name="PlaceDetails"
-                component={PlaceDetailsScreen}
+                component={
+                    PlaceDetailsScreen
+                }
                 options={{
-                    title: 'Place',
+                    title:
+                        'Place',
+                }}
+            />
+
+            <Stack.Screen
+                name="EditPlace"
+                component={
+                    EditPlaceScreen
+                }
+                options={{
+                    title:
+                        'Edit place',
                 }}
             />
         </Stack.Navigator>
     );
 }
+

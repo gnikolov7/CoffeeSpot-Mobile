@@ -3,12 +3,19 @@ export type AuthStackParamList = {
     Register: undefined;
 };
 
+
 export type ExploreStackParamList = {
     Explore: undefined;
+
     PlaceDetails: {
         placeId: string;
     };
+
+    EditPlace: {
+        placeId: string;
+    };
 };
+
 
 export type MainTabsParamList = {
     ExploreTab: undefined;

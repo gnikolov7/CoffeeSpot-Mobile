@@ -19,12 +19,10 @@ import {
     colors,
 } from '../theme/colors';
 
-
 const Stack =
     createNativeStackNavigator<
         ExploreStackParamList
     >();
-
 
 export default function ExploreStackNavigator() {
     return (
@@ -34,10 +32,8 @@ export default function ExploreStackNavigator() {
                     backgroundColor:
                         colors.background,
                 },
-
                 headerTintColor:
                     colors.text,
-
                 headerShadowVisible:
                     false,
             }}
@@ -77,4 +73,3 @@ export default function ExploreStackNavigator() {
         </Stack.Navigator>
     );
 }
-

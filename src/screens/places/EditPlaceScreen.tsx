@@ -16,12 +16,12 @@ import {
 } from 'react-native-safe-area-context';
 
 import {
-    NativeStackScreenProps,
-} from '@react-navigation/native-stack';
-
-import {
     Picker,
 } from '@react-native-picker/picker';
+
+import {
+    NativeStackScreenProps,
+} from '@react-navigation/native-stack';
 
 import {
     useEffect,
@@ -66,13 +66,12 @@ export default function EditPlaceScreen({
     navigation,
 }: Props) {
     const {
-        user,
-    } = useAuth();
-
-    const {
         placeId,
     } = route.params;
 
+    const {
+        user,
+    } = useAuth();
 
     const [
         name,
@@ -130,7 +129,6 @@ export default function EditPlaceScreen({
         },
         [
             placeId,
-            user?.id,
         ]
     );
 
@@ -153,10 +151,11 @@ export default function EditPlaceScreen({
             if (
                 !user
                 || place.owner_id
-                    !== user.id
+                !== user.id
             ) {
                 setError(
-                    'You can only edit your own places.'
+                    'You can only edit '
+                    + 'your own places.'
                 );
 
                 return;
@@ -180,11 +179,13 @@ export default function EditPlaceScreen({
             );
 
             setAddress(
-                place.address ?? ''
+                place.address
+                ?? ''
             );
 
             setImageUrl(
                 place.image_url
+                ?? null
             );
         } catch (loadError) {
             const message =
@@ -206,17 +207,9 @@ export default function EditPlaceScreen({
 
 
     function validateForm() {
-        const cleanName =
-            name.trim();
-
-        const cleanDescription =
-            description.trim();
-
-        const cleanCity =
-            city.trim();
-
-
-        if (!cleanName) {
+        if (
+            !name.trim()
+        ) {
             return (
                 'Name is required.'
             );
@@ -224,46 +217,35 @@ export default function EditPlaceScreen({
 
 
         if (
-            cleanName.length < 2
+            name.trim().length
+            < 2
         ) {
             return (
-                'Name must be at least '
-                + '2 characters.'
-            );
-        }
-
-
-        if (!cleanDescription) {
-            return (
-                'Description is required.'
+                'Name must be at '
+                + 'least 2 characters.'
             );
         }
 
 
         if (
-            cleanDescription.length
-            < 10
+            description
+                .trim()
+                .length < 10
         ) {
             return (
-                'Description must be at least '
-                + '10 characters.'
-            );
-        }
-
-
-        if (!cleanCity) {
-            return (
-                'City is required.'
+                'Description must be at '
+                + 'least 10 characters.'
             );
         }
 
 
         if (
-            cleanCity.length < 2
+            city.trim().length
+            < 2
         ) {
             return (
-                'City must be at least '
-                + '2 characters.'
+                'City must be at '
+                + 'least 2 characters.'
             );
         }
 
@@ -273,13 +255,6 @@ export default function EditPlaceScreen({
 
 
     async function handleSave() {
-        if (
-            !user
-        ) {
-            return;
-        }
-
-
         const validationError =
             validateForm();
 
@@ -296,10 +271,7 @@ export default function EditPlaceScreen({
 
 
         setError('');
-
-        setIsSaving(
-            true
-        );
+        setIsSaving(true);
 
 
         try {
@@ -329,18 +301,11 @@ export default function EditPlaceScreen({
 
             Alert.alert(
                 'Place updated',
-                'Your changes were saved.',
-                [
-                    {
-                        text: 'OK',
-
-                        onPress:
-                            () =>
-                                navigation
-                                    .goBack(),
-                    },
-                ]
+                'Your changes were saved.'
             );
+
+
+            navigation.goBack();
         } catch (saveError) {
             const message =
                 saveError
@@ -388,33 +353,14 @@ export default function EditPlaceScreen({
     }
 
 
-    if (
-        error
-        === 'You can only edit your own places.'
-    ) {
-        return (
-            <View
-                style={
-                    styles.center
-                }
-            >
-                <Text
-                    style={
-                        styles.error
-                    }
-                >
-                    {error}
-                </Text>
-            </View>
-        );
-    }
-
-
     return (
         <SafeAreaView
             style={
                 styles.safeArea
             }
+            edges={[
+                'bottom',
+            ]}
         >
             <KeyboardAvoidingView
                 style={
@@ -438,7 +384,7 @@ export default function EditPlaceScreen({
                             styles.eyebrow
                         }
                     >
-                        YOUR PLACE
+                        EDIT PLACE
                     </Text>
 
                     <Text
@@ -446,195 +392,170 @@ export default function EditPlaceScreen({
                             styles.title
                         }
                     >
-                        Edit place.
+                        Update the details.
                     </Text>
+
+
+                    {error ? (
+                        <Text
+                            style={
+                                styles.error
+                            }
+                        >
+                            {error}
+                        </Text>
+                    ) : null}
+
 
                     <Text
                         style={
-                            styles.subtitle
+                            styles.label
                         }
                     >
-                        Update the information
-                        shown to the CoffeeSpot
-                        community.
+                        Name
                     </Text>
 
+                    <TextInput
+                        value={
+                            name
+                        }
+                        onChangeText={
+                            setName
+                        }
+                        placeholder="Place name"
+                        placeholderTextColor="#9B9B93"
+                        style={
+                            styles.input
+                        }
+                    />
+
+
+                    <Text
+                        style={
+                            styles.label
+                        }
+                    >
+                        Description
+                    </Text>
+
+                    <TextInput
+                        value={
+                            description
+                        }
+                        onChangeText={
+                            setDescription
+                        }
+                        multiline
+                        textAlignVertical="top"
+                        placeholder="Description"
+                        placeholderTextColor="#9B9B93"
+                        style={[
+                            styles.input,
+                            styles.textArea,
+                        ]}
+                    />
+
+
+                    <Text
+                        style={
+                            styles.label
+                        }
+                    >
+                        Category
+                    </Text>
 
                     <View
                         style={
-                            styles.form
+                            styles.pickerWrap
                         }
                     >
-                        <Text
-                            style={
-                                styles.label
+                        <Picker
+                            selectedValue={
+                                category
                             }
-                        >
-                            Name
-                        </Text>
-
-                        <TextInput
-                            value={
-                                name
-                            }
-                            onChangeText={
-                                setName
-                            }
-                            placeholder="Place name"
-                            placeholderTextColor="#9B9B93"
-                            style={
-                                styles.input
-                            }
-                        />
-
-
-                        <Text
-                            style={
-                                styles.label
-                            }
-                        >
-                            Description
-                        </Text>
-
-                        <TextInput
-                            value={
-                                description
-                            }
-                            onChangeText={
-                                setDescription
-                            }
-                            multiline
-                            textAlignVertical="top"
-                            placeholder={
-                                'What makes it worth visiting?'
-                            }
-                            placeholderTextColor="#9B9B93"
-                            style={[
-                                styles.input,
-                                styles.textArea,
-                            ]}
-                        />
-
-
-                        <Text
-                            style={
-                                styles.label
-                            }
-                        >
-                            Category
-                        </Text>
-
-                        <View
-                            style={
-                                styles.pickerWrap
-                            }
-                        >
-                            <Picker
-                                selectedValue={
-                                    category
-                                }
-                                onValueChange={
-                                    value =>
-                                        setCategory(
-                                            value
-                                        )
-                                }
-                                style={
-                                    styles.picker
-                                }
-                                dropdownIconColor={
-                                    colors.text
-                                }
-                            >
-                                {categories.map(
-                                    item => (
-                                        <Picker.Item
-                                            key={
-                                                item
-                                            }
-                                            label={
-                                                item
-                                            }
-                                            value={
-                                                item
-                                            }
-                                            color={
-                                                colors.text
-                                            }
-                                        />
+                            onValueChange={
+                                value =>
+                                    setCategory(
+                                        value
                                     )
-                                )}
-                            </Picker>
-                        </View>
-
-
-                        <Text
-                            style={
-                                styles.label
                             }
                         >
-                            City
-                        </Text>
-
-                        <TextInput
-                            value={
-                                city
-                            }
-                            onChangeText={
-                                setCity
-                            }
-                            placeholder="Sofia"
-                            placeholderTextColor="#9B9B93"
-                            style={
-                                styles.input
-                            }
-                        />
-
-
-                        <Text
-                            style={
-                                styles.label
-                            }
-                        >
-                            Address
-                        </Text>
-
-                        <TextInput
-                            value={
-                                address
-                            }
-                            onChangeText={
-                                setAddress
-                            }
-                            placeholder="Optional"
-                            placeholderTextColor="#9B9B93"
-                            style={
-                                styles.input
-                            }
-                        />
+                            {categories.map(
+                                item => (
+                                    <Picker.Item
+                                        key={
+                                            item
+                                        }
+                                        label={
+                                            item
+                                        }
+                                        value={
+                                            item
+                                        }
+                                    />
+                                )
+                            )}
+                        </Picker>
+                    </View>
 
 
-                        {error ? (
-                            <Text
-                                style={
-                                    styles.error
-                                }
-                            >
-                                {error}
-                            </Text>
-                        ) : null}
+                    <Text
+                        style={
+                            styles.label
+                        }
+                    >
+                        City
+                    </Text>
+
+                    <TextInput
+                        value={
+                            city
+                        }
+                        onChangeText={
+                            setCity
+                        }
+                        placeholder="City"
+                        placeholderTextColor="#9B9B93"
+                        style={
+                            styles.input
+                        }
+                    />
 
 
-                        <Pressable
-                            disabled={
-                                isSaving
-                            }
-                            onPress={
-                                handleSave
-                            }
-                            style={({
-                                pressed,
-                            }) => [
+                    <Text
+                        style={
+                            styles.label
+                        }
+                    >
+                        Address
+                    </Text>
+
+                    <TextInput
+                        value={
+                            address
+                        }
+                        onChangeText={
+                            setAddress
+                        }
+                        placeholder="Optional"
+                        placeholderTextColor="#9B9B93"
+                        style={
+                            styles.input
+                        }
+                    />
+
+
+                    <Pressable
+                        disabled={
+                            isSaving
+                            || error
+                                === 'You can only edit your own places.'
+                        }
+                        onPress={
+                            handleSave
+                        }
+                        style={
+                            ({ pressed }) => [
                                 styles.button,
 
                                 pressed
@@ -642,21 +563,21 @@ export default function EditPlaceScreen({
 
                                 isSaving
                                     && styles.buttonDisabled,
-                            ]}
+                            ]
+                        }
+                    >
+                        <Text
+                            style={
+                                styles.buttonText
+                            }
                         >
-                            <Text
-                                style={
-                                    styles.buttonText
-                                }
-                            >
-                                {
-                                    isSaving
-                                        ? 'Saving...'
-                                        : 'Save changes'
-                                }
-                            </Text>
-                        </Pressable>
-                    </View>
+                            {
+                                isSaving
+                                    ? 'Saving...'
+                                    : 'Save changes'
+                            }
+                        </Text>
+                    </Pressable>
                 </ScrollView>
             </KeyboardAvoidingView>
         </SafeAreaView>
@@ -672,164 +593,105 @@ const styles =
 
         safeArea: {
             flex: 1,
-
             backgroundColor:
                 colors.background,
         },
 
         center: {
             flex: 1,
-
             alignItems:
                 'center',
-
             justifyContent:
                 'center',
-
             backgroundColor:
                 colors.background,
-
-            padding: 24,
         },
 
         loadingText: {
             color:
                 colors.muted,
-
-            marginTop: 12,
+            marginTop: 14,
         },
 
         content: {
             padding: 22,
-
-            paddingBottom: 60,
+            paddingBottom: 50,
         },
 
         eyebrow: {
             color:
                 colors.accent,
-
-            fontSize: 12,
-
             fontWeight:
                 '900',
-
             letterSpacing:
                 1.4,
+            fontSize: 12,
         },
 
         title: {
             color:
                 colors.text,
-
-            fontSize: 36,
-
+            fontSize: 32,
             fontWeight:
                 '900',
-
             marginTop: 9,
-        },
-
-        subtitle: {
-            color:
-                colors.muted,
-
-            fontSize: 16,
-
-            lineHeight: 23,
-
-            marginTop: 12,
-        },
-
-        form: {
-            marginTop: 20,
+            marginBottom: 10,
         },
 
         label: {
             color:
                 colors.text,
-
             fontWeight:
                 '800',
-
-            marginTop: 16,
-
             marginBottom: 8,
+            marginTop: 16,
         },
 
         input: {
             minHeight: 54,
-
             backgroundColor:
                 colors.surface,
-
             borderWidth: 1,
-
             borderColor:
                 colors.border,
-
             borderRadius: 16,
-
             paddingHorizontal: 16,
-
             color:
                 colors.text,
-
             fontSize: 16,
         },
 
         textArea: {
             minHeight: 120,
-
             paddingTop: 16,
         },
 
         pickerWrap: {
             backgroundColor:
                 colors.surface,
-
             borderWidth: 1,
-
             borderColor:
                 colors.border,
-
             borderRadius: 16,
-
             overflow: 'hidden',
-        },
-
-        picker: {
-            color:
-                colors.text,
-
-            backgroundColor:
-                colors.surface,
         },
 
         error: {
             color:
                 colors.danger,
-
-            marginTop: 18,
-
-            textAlign:
-                'center',
+            marginTop: 14,
+            lineHeight: 20,
         },
 
         button: {
             minHeight: 56,
-
             alignItems:
                 'center',
-
             justifyContent:
                 'center',
-
             backgroundColor:
                 colors.primary,
-
             borderRadius: 16,
-
             marginTop: 28,
         },
 
@@ -844,11 +706,8 @@ const styles =
         buttonText: {
             color:
                 colors.white,
-
             fontWeight:
                 '900',
-
             fontSize: 16,
         },
     });
-    

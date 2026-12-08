@@ -10,17 +10,40 @@ import {
     View,
 } from 'react-native';
 
-import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { useState } from 'react';
+import {
+    NativeStackScreenProps,
+} from '@react-navigation/native-stack';
 
-import { AuthStackParamList } from '../../types/navigation';
-import { useAuth } from '../../hooks/useAuth';
-import { colors } from '../../theme/colors';
+import {
+    useState,
+} from 'react';
 
-type Props = NativeStackScreenProps<AuthStackParamList, 'Register'>;
+import {
+    AuthStackParamList,
+} from '../../types/navigation';
 
-export default function RegisterScreen({ navigation }: Props) {
-    const { register } = useAuth();
+import {
+    useAuth,
+} from '../../hooks/useAuth';
+
+import {
+    colors,
+} from '../../theme/colors';
+
+
+type Props =
+    NativeStackScreenProps<
+        AuthStackParamList,
+        'Register'
+    >;
+
+
+export default function RegisterScreen({
+    navigation,
+}: Props) {
+    const {
+        register,
+    } = useAuth();
 
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
@@ -28,14 +51,30 @@ export default function RegisterScreen({ navigation }: Props) {
     const [error, setError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
 
+
     async function handleRegister() {
+        if (!username.trim()) {
+            setError('Username is required.');
+            return;
+        }
+
         if (username.trim().length < 2) {
             setError('Username must be at least 2 characters.');
             return;
         }
 
+        if (!email.trim()) {
+            setError('Email is required.');
+            return;
+        }
+
         if (!email.includes('@')) {
             setError('Enter a valid email.');
+            return;
+        }
+
+        if (!password) {
+            setError('Password is required.');
             return;
         }
 
@@ -48,7 +87,11 @@ export default function RegisterScreen({ navigation }: Props) {
         setIsSubmitting(true);
 
         try {
-            await register(email.trim(), password, username.trim());
+            await register(
+                email.trim(),
+                password,
+                username.trim()
+            );
         } catch (registerError) {
             const message =
                 registerError instanceof Error
@@ -61,26 +104,40 @@ export default function RegisterScreen({ navigation }: Props) {
         }
     }
 
+
     return (
         <SafeAreaView style={styles.safeArea}>
             <KeyboardAvoidingView
                 style={styles.flex}
-                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+                behavior={
+                    Platform.OS === 'ios'
+                        ? 'padding'
+                        : undefined
+                }
             >
                 <ScrollView
                     contentContainerStyle={styles.content}
                     keyboardShouldPersistTaps="handled"
                 >
                     <View>
-                        <Text style={styles.brand}>CoffeeSpot</Text>
-                        <Text style={styles.title}>Join the community.</Text>
+                        <Text style={styles.brand}>
+                            CoffeeSpot
+                        </Text>
+
+                        <Text style={styles.title}>
+                            Join the community.
+                        </Text>
+
                         <Text style={styles.subtitle}>
                             Create an account and start sharing good places.
                         </Text>
                     </View>
 
                     <View style={styles.form}>
-                        <Text style={styles.label}>Username</Text>
+                        <Text style={styles.label}>
+                            Username
+                        </Text>
+
                         <TextInput
                             value={username}
                             onChangeText={setUsername}
@@ -89,7 +146,10 @@ export default function RegisterScreen({ navigation }: Props) {
                             style={styles.input}
                         />
 
-                        <Text style={styles.label}>Email</Text>
+                        <Text style={styles.label}>
+                            Email
+                        </Text>
+
                         <TextInput
                             value={email}
                             onChangeText={setEmail}
@@ -101,7 +161,10 @@ export default function RegisterScreen({ navigation }: Props) {
                             style={styles.input}
                         />
 
-                        <Text style={styles.label}>Password</Text>
+                        <Text style={styles.label}>
+                            Password
+                        </Text>
+
                         <TextInput
                             value={password}
                             onChangeText={setPassword}
@@ -112,7 +175,9 @@ export default function RegisterScreen({ navigation }: Props) {
                         />
 
                         {error ? (
-                            <Text style={styles.error}>{error}</Text>
+                            <Text style={styles.error}>
+                                {error}
+                            </Text>
                         ) : null}
 
                         <Pressable
@@ -131,7 +196,9 @@ export default function RegisterScreen({ navigation }: Props) {
                             </Text>
                         </Pressable>
 
-                        <Pressable onPress={() => navigation.goBack()}>
+                        <Pressable
+                            onPress={() => navigation.navigate('Login')}
+                        >
                             <Text style={styles.secondaryAction}>
                                 Already have an account? Sign in
                             </Text>
@@ -143,25 +210,50 @@ export default function RegisterScreen({ navigation }: Props) {
     );
 }
 
+
 const styles = StyleSheet.create({
-    flex: { flex: 1 },
-    safeArea: { flex: 1, backgroundColor: colors.background },
-    content: { flexGrow: 1, padding: 26, paddingTop: 50, paddingBottom: 40 },
+    flex: {
+        flex: 1,
+    },
+    safeArea: {
+        flex: 1,
+        backgroundColor: colors.background,
+    },
+    content: {
+        flexGrow: 1,
+        justifyContent: 'space-between',
+        padding: 26,
+        paddingTop: 60,
+        paddingBottom: 40,
+    },
     brand: {
         color: colors.accent,
         fontSize: 14,
         fontWeight: '900',
+        textTransform: 'uppercase',
         letterSpacing: 1.5,
-        marginBottom: 18,
     },
-    title: { color: colors.text, fontSize: 38, fontWeight: '900' },
-    subtitle: { color: colors.muted, marginTop: 14, fontSize: 17, lineHeight: 24 },
-    form: { marginTop: 36 },
+    title: {
+        color: colors.text,
+        fontSize: 38,
+        fontWeight: '900',
+        lineHeight: 42,
+        marginTop: 14,
+    },
+    subtitle: {
+        color: colors.muted,
+        fontSize: 16,
+        lineHeight: 23,
+        marginTop: 14,
+    },
+    form: {
+        marginTop: 40,
+    },
     label: {
         color: colors.text,
         fontWeight: '800',
         marginBottom: 8,
-        marginTop: 16,
+        marginTop: 14,
     },
     input: {
         minHeight: 54,
@@ -173,7 +265,11 @@ const styles = StyleSheet.create({
         color: colors.text,
         fontSize: 16,
     },
-    error: { color: colors.danger, marginTop: 14 },
+    error: {
+        color: colors.danger,
+        marginTop: 16,
+        lineHeight: 20,
+    },
     button: {
         minHeight: 56,
         alignItems: 'center',
@@ -182,13 +278,21 @@ const styles = StyleSheet.create({
         borderRadius: 16,
         marginTop: 24,
     },
-    buttonText: { color: colors.white, fontWeight: '900', fontSize: 16 },
-    buttonPressed: { opacity: 0.85 },
-    buttonDisabled: { opacity: 0.55 },
+    buttonPressed: {
+        opacity: 0.85,
+    },
+    buttonDisabled: {
+        opacity: 0.55,
+    },
+    buttonText: {
+        color: colors.white,
+        fontWeight: '900',
+        fontSize: 16,
+    },
     secondaryAction: {
         color: colors.primary,
-        textAlign: 'center',
         fontWeight: '800',
-        marginTop: 20,
+        textAlign: 'center',
+        marginTop: 22,
     },
 });

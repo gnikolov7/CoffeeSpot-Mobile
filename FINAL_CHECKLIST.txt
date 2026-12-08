@@ -1,0 +1,49 @@
+COFFEESPOT MOBILE - FINAL CHECKLIST
+
+1. Extract this ZIP over C:\Users\Administrator\Desktop\CoffeeSpotMobile
+   and allow replacement of matching files.
+
+2. Run:
+   npx tsc --noEmit
+
+3. Run:
+   npx expo start --tunnel -c
+
+4. Smoke test:
+   - Register/Login
+   - Explore loads
+   - Pull-to-refresh
+   - Add place without photo
+   - Add place with photo
+   - Open details
+   - Add review with slider
+   - Edit/delete review
+   - Edit own place
+   - Delete own test place
+   - Logout
+   - Restart app / verify session persists
+
+5. Commit TODAY:
+   git add .
+   git commit -m "Complete place editing and exam documentation"
+   git push
+
+6. Configure EAS preview environment variables from your local .env.
+
+7. Start APK build:
+   npx eas-cli@latest build -p android --profile preview
+
+8. When the build completes, copy the APK/artifact link and replace:
+   PASTE_DIRECT_APK_LINK_HERE
+   inside README.md
+
+9. Commit README:
+   git add README.md
+   git commit -m "Add Android APK link"
+   git push
+
+10. Open the APK link from GitHub README once.
+
+11. Verify GitHub has at least 5 meaningful commits over 3 calendar days.
+
+12. Submit the PUBLIC GitHub repository before 15:59 on Dec 8, 2026.

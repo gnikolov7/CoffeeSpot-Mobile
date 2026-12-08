@@ -273,7 +273,9 @@ export default function EditPlaceScreen({
 
 
     async function handleSave() {
-        if (!user) {
+        if (
+            !user
+        ) {
             return;
         }
 
@@ -282,7 +284,9 @@ export default function EditPlaceScreen({
             validateForm();
 
 
-        if (validationError) {
+        if (
+            validationError
+        ) {
             setError(
                 validationError
             );
@@ -356,7 +360,9 @@ export default function EditPlaceScreen({
     }
 
 
-    if (isLoading) {
+    if (
+        isLoading
+    ) {
         return (
             <View
                 style={
@@ -533,6 +539,12 @@ export default function EditPlaceScreen({
                                             value
                                         )
                                 }
+                                style={
+                                    styles.picker
+                                }
+                                dropdownIconColor={
+                                    colors.text
+                                }
                             >
                                 {categories.map(
                                     item => (
@@ -545,6 +557,9 @@ export default function EditPlaceScreen({
                                             }
                                             value={
                                                 item
+                                            }
+                                            color={
+                                                colors.text
                                             }
                                         />
                                     )
@@ -687,8 +702,7 @@ const styles =
         content: {
             padding: 22,
 
-            paddingBottom:
-                60,
+            paddingBottom: 60,
         },
 
         eyebrow: {
@@ -782,6 +796,14 @@ const styles =
             borderRadius: 16,
 
             overflow: 'hidden',
+        },
+
+        picker: {
+            color:
+                colors.text,
+
+            backgroundColor:
+                colors.surface,
         },
 
         error: {

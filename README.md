@@ -2,7 +2,7 @@
 
 **React Native exam project**
 
-**APK:** [Download / install the Android APK](PASTE_DIRECT_APK_LINK_HERE)
+**APK:** [Download / install the Android APK](https://expo.dev/accounts/gnikolov7/projects/CoffeeSpotMobile/builds/66d0ae80-35f4-4cb3-9fe9-a9da75cefeb5)
 
 Repository: https://github.com/gnikolov7/CoffeeSpot-Mobile
 
@@ -227,3 +227,4 @@ The public image URL is stored in the `places.image_url` field and can be displa
 - Place Details handles missing place data.
 - Duplicate reviews are handled and the user is informed that the place was already reviewed.
 - Delete operations require confirmation before removing content.
+
